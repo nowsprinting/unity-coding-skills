@@ -23,15 +23,15 @@ A [Claude Code](https://claude.ai/code) plugin for Unity development that enable
 | `resolve-diagnostics`          | Resolves compiler, Roslyn analyzer, and IDE diagnostics at `warning` or higher severity | Rider built-in [MCP Server](https://www.jetbrains.com/help/rider/mcp-server.html)                                                                                                             |       ✅       |
 | `run-tests`                    | Runs Unity tests using the `run_unity_tests` tool                                       | Rider built-in [MCP Server](https://www.jetbrains.com/help/rider/mcp-server.html) and [Extension for Unity](https://plugins.jetbrains.com/plugin/30357-mcp-server-extension-for-unity) plugin |       ✅       |
 | `test-designing-guide`         | Test design by modeling specifications with test techniques                             |                                                                                                                                                                                               |                |
-| `test-writing-guide`           | Conventions for writing Unity Test Framework test code                                  | [Test Helper](https://github.com/nowsprinting/test-helper) and [UI Test Helper](https://github.com/nowsprinting/test-helper.ui) package                                                       |                |
+| `test-writing-guide`           | Conventions for writing Unity Test Framework test code                                  |                                                                                                                                                                                               |                |
 | `unity-yaml-editing-guide`     | Guidelines for directly hand-editing Unity YAML asset files                             |                                                                                                                                                                                               |                |
 
 > [!IMPORTANT]
-> Some skills require the JetBrains Rider built-in MCP server, IDE plugins, or UPM packages listed in the "Required" column above.
-> If you don't use Rider or these packages, please adapt them accordingly.
+> Some skills require the JetBrains Rider built-in MCP server or IDE plugins listed in the "Required" column above.
+> If you don't use Rider, please adapt them accordingly.
 
 > [!TIP]
-> The Rider built-in MCP server also provides tools useful for coding agents, such as `list_directory_tree`, `search_file`, `search_regex`, `search_symbol`, and `search_text`.
+> The Rider built-in MCP server also provides tools useful for coding agents, such as `list_directory_tree`, `search_file`, `search_regex`, `search_symbol`, `search_text`, and several refactoring tools.
 
 ## Usage
 
@@ -291,20 +291,11 @@ To run on the standalone player, say so in the prompt, e.g.,
 /run-tests on the standalone player, with IL2CPP and managed stripping level High
 ```
 
-> [!NOTE]
-> On macOS, it closes the "Scene(s) Have Been Modified" dialog automatically using `osascript`.
-> To run it, you need to grant permission in **System Settings > Privacy & Security > Automation** and **Device Control and Data Access**("Accessibility" when old macOS).\
-> If the test run has not started 20 seconds after it is requested, the dialog is closed with "Don't Save"; set the `UNITY_RUN_TESTS_DISCARD_SCENE_CHANGES_DELAY_SECONDS` environment variable to change the delay.
-> Detecting whether the dialog blocks a test run depends on the logs the `com.unity.test-framework.performance` package outputs.
-> If the package is not installed, the focus shifts to the Unity Editor, even if no dialog appears.
+## Installation and settings
 
-## Installation
+### Install plugin
 
-> [!IMPORTANT]
-> On native Windows, install [Git for Windows](https://git-scm.com/install/windows).
-> The skills' scripts are Bash scripts, and Claude Code runs them with Git Bash.
-
-### User-scope installation
+#### User-scope installation
 
 Add the marketplace and install the plugin:
 
@@ -313,7 +304,7 @@ Add the marketplace and install the plugin:
 /plugin install unity-coding-skills@nowsprinting-unity-coding-skills
 ```
 
-### Project-scope installation (team sharing)
+#### Project-scope installation (team sharing)
 
 Add the marketplace and install the plugin with `--scope project`:
 
@@ -327,9 +318,7 @@ Commit the resulting `.claude/settings.json` to your repository.
 > [!NOTE]
 > When team members trust the project folder, Claude Code prompts them to install the marketplace and plugin automatically.
 
-## Recommended Rider and Unity Project Settings
-
-### 1. MCP server configuration
+### Rider MCP server configuration
 
 Some skills require the built-in [MCP Server](https://www.jetbrains.com/help/rider/mcp-server.html) and the extension plugin in JetBrains Rider.
 Once configured in Rider, the built-in MCP Server and extension plugin work in other Unity projects without additional setup.
@@ -349,7 +338,7 @@ Once configured in Rider, the built-in MCP Server and extension plugin work in o
 > When Rider is earlier than 2026.2 and you are using other JetBrains IDEs simultaneously with Rider, port numbers are assigned in the order they are launched.
 > For example, if you launch Rider after IDEA, the port number for Rider will be `64343`.
 
-### 2. Untracking temporary files via `.gitignore`
+### Untracking temporary files
 
 Some skills place temporary editor script files under `Assets/UnityCodingSkills/`. Adding the following pattern to your project's `.gitignore` is recommended:
 
@@ -357,18 +346,32 @@ Some skills place temporary editor script files under `Assets/UnityCodingSkills/
 Assets/UnityCodingSkills*
 ```
 
-### 3. Install UTF Analyzers (strongly recommended)
+### Install Git for Windows (Windows only)
 
-[UTF Analyzers](https://github.com/nowsprinting/test-framework.analyzers) diagnose Unity Test Framework API usages that freeze the Unity Editor (e.g., `Assert.ThrowsAsync`, `async` delegates in `Throws` constraints, `DelayedConstraint`) before tests run.
-Install either the [UPM package](https://openupm.com/packages/com.nowsprinting.test-framework.analyzers/) via OpenUPM or the [NuGet package](https://www.nuget.org/packages/UTFAnalyzers) via NuGetForUnity.
+On native Windows, install [Git for Windows](https://git-scm.com/install/windows).
+The skills' scripts are Bash scripts, and Claude Code runs them with Git Bash.
 
-> [!TIP]
-> If you install the [UPM package](https://openupm.com/packages/com.nowsprinting.test-framework.analyzers/), you do not need to add a reference to the test assembly definition file (asmdef).
-> It also installs the following:
-> - Unity Test Framework v1.4.6 (dependency)
-> - [NUnit.Analyzers](https://www.nuget.org/packages/NUnit.Analyzers) v3.9.0 (bundled)
+### Grant Automation permission (macOS only)
 
-### 4. Enforcing coding rules via analyzers and inspections
+On macOS, the `run-tests` skill closes the "Scene(s) Have Been Modified" dialog automatically using `osascript`.
+To run it, you need to grant permission in **System Settings > Privacy & Security > Automation** and **Device Control and Data Access** ("Accessibility" on older macOS).
+If the test run has not started 20 seconds after it is requested, the dialog is closed with "Don't Save"; set the `UNITY_RUN_TESTS_DISCARD_SCENE_CHANGES_DELAY_SECONDS` environment variable to change the delay.
+Detecting whether the dialog blocks a test run depends on the logs the `com.unity.test-framework.performance` package outputs.
+If the package is not installed, the focus shifts to the Unity Editor, even if no dialog appears.
+
+### Recommended Unity project settings
+
+#### Install UPM packages (strongly recommended)
+
+Installing the following UPM packages in your Unity project is strongly recommended.
+All of them are available from OpenUPM.
+
+- [UTF Analyzers](https://github.com/nowsprinting/test-framework.analyzers): Roslyn analyzers that keep test code that would freeze the Unity Editor from running.
+  A NuGet package is also available, but the UPM package is handier: it needs no assembly definition file (asmdef) reference, updates Unity Test Framework to v1.4.6 or later, and bundles [NUnit.Analyzers](https://www.nuget.org/packages/NUnit.Analyzers) v3.9.0.
+- [Test Helper](https://github.com/nowsprinting/test-helper): Provides custom attributes, constraints, comparers, and more that simplify writing test code.
+- [UI Test Helper](https://github.com/nowsprinting/test-helper.ui): Provides helper APIs for writing tests that operate the UI.
+
+#### Enforcing coding rules via analyzers and inspections
 
 Some skills resolve Roslyn analyzer and IDE inspection diagnostics at `warning` or higher severity during the refactoring phase.
 Therefore, any coding rule you want coding agents to respect must be set to `warning` or higher severity in `.editorconfig` or `.globalconfig`.
@@ -382,7 +385,7 @@ Therefore, any coding rule you want coding agents to respect must be set to `war
 Code written by coding agents often has maintainability problems, such as leftover unused members and overly complex methods.
 The following settings help coding agents avoid these issues.
 
-#### Example: Unused types and members
+**Example: Unused types and members**
 
 To prevent leaving unused types and members, add the following to `.editorconfig`:
 
@@ -393,7 +396,7 @@ resharper_unused_member_global_highlighting = warning
 resharper_unused_member_local_highlighting = warning
 ```
 
-#### Example: Method complexity
+**Example: Method complexity**
 
 To keep method complexity under control, install one of the following Rider plugins:
 
