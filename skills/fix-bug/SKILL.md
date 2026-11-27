@@ -3,9 +3,7 @@ name: fix-bug
 description: >-
   Diagnoses and fixes bugs using a test-first workflow (reproduce, diagnose, fix).
   Use this skill whenever the user reports a bug, describes unexpected behavior, or asks to
-  investigate or fix a defect. Even if the user says "something's broken", "this isn't working",
-  "fix this bug", or "why does X happen", load this skill to guide the full
-  reproduce → diagnose → fix cycle.
+  investigate or fix a defect.
 argument-hint: "[incident, failing test name, or issue URLs]"
 license: Unlicense
 metadata:
@@ -135,16 +133,14 @@ Once the user confirms the reproduction is as expected:
 
 ### Step 5: Diagnose & Formulate Fix
 
-With the reproduction confirmed, investigate the root cause:
+With the reproduction confirmed, find the root cause — the line(s) or logic responsible for the bug — and formulate a fix.
+Before formulating it:
 
-1. Trace through the code path triggered by the reproduction test
-2. Identify the specific line(s) or logic responsible for the bug
-3. Write a reproduction test at the unit test level that calls the suspected code directly (per `test-writing-guide`; load it and `code-writing-guide` if Step 2 was skipped — do not rely on automatic skill triggering), and run it with `/run-tests` to verify it **fails** — this confirms the suspected cause before changing the production code, and pins the defect at the unit test level where the Step 2 test cannot locate it.
-   Take its expected result from the specification of the called code — the documentation from Step 1 — not from the code traced in items 1-2: an expected result derived from the implementation passes whatever the implementation does; nor from its XML documentation comment, as `test-designing-guide`'s test design resource rules for the expected results.
-   If it passes, the suspect is wrong: delete the test, record it under **Ruled out**, and return to item 1.
-   Skip this item when the reproduction test from Steps 2-3 is already a unit test that calls the code identified in item 2, or when the cause lies outside code a unit test can call (e.g., scene/prefab wiring or asset settings)
-4. Commit the reproduction test of item 3, if it wrote one, for the same reason as Step 4
-5. Formulate a fix
+1. Write a reproduction test at the unit test level that calls the suspected code directly (per `test-writing-guide`; load it and `code-writing-guide` if Step 2 was skipped — do not rely on automatic skill triggering), and run it with `/run-tests` to verify it **fails** — this confirms the suspected cause before changing the production code, and pins the defect at the unit test level where the Step 2 test cannot locate it.
+   Take its expected result from the specification of the called code — the documentation from Step 1 — not from the code you traced to find the suspect: an expected result derived from the implementation passes whatever the implementation does; nor from its XML documentation comment, as `test-designing-guide`'s test design resource rules for the expected results.
+   If it passes, the suspect is wrong: delete the test, record it under **Ruled out**, and look for another cause.
+   Skip this item when the reproduction test from Steps 2-3 is already a unit test that calls the suspected code, or when the cause lies outside code a unit test can call (e.g., scene/prefab wiring or asset settings)
+2. Commit the reproduction test of item 1, if it wrote one, for the same reason as Step 4
 
 ### Step 6: Regression Test Coverage
 

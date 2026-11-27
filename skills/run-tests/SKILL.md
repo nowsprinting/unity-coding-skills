@@ -6,7 +6,6 @@ description: >-
   This includes verifying implementations, debugging test failures, running specific test assemblies, or any task that involves the run_unity_tests tool.
   Also covers running Play Mode tests on the player for verifying player-only behavior (e.g., #if directives and code stripping).
   Also covers verifying `[Category("VisualVerification")]` tests after a run by analyzing the saved screenshots.
-  Even if the user just says "run the tests" or "check if it passes", use this skill.
 argument-hint: "[filter]"
 license: Unlicense
 metadata:
@@ -94,7 +93,6 @@ That judgment has to come from analyzing the screenshot the test captured.
 
 **Only analyze when the run was to confirm a change made in this session** — production code, test code, a scene, a prefab, or another asset.
 Skip the analysis when nothing is under verification: a regression run over unchanged code, or when the user only asked whether the tests pass.
-When in doubt, skip.
 
 This applies to Editor runs (`run_unity_tests`) only.
 A standalone-player run writes `Temp/PlayerTestResult.txt`, not an XML result file (see `resources/run-on-standalone-player.md`), and on macOS the Player's `persistentDataPath` differs from the Editor's (see the comment in `scripts/get_persistent_data_path.sh`).

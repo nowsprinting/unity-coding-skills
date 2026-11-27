@@ -22,7 +22,7 @@ Combine the argument with the coding pattern in the conversation, if any; when t
 A named API, e.g., "ban `GameObject.Find`", is the code to flag.
 If the code to flag is missing, or the input fits several patterns, use `AskUserQuestion` to ask the user before proceeding.
 
-When the input names a Roslyn analyzer package to install, e.g., "install BannedApiAnalyzers", take the package instead of a coding pattern: skip Step 1, and in Step 2 propose installing it per [Roslyn Analyzer Package](#roslyn-analyzer-package-1).
+When the input names a Roslyn analyzer package to install, e.g., "install BannedApiAnalyzers", take the package instead of a coding pattern: skip Step 1, and in Step 2 propose installing it per [Roslyn Analyzer Package](#roslyn-analyzer-package).
 Leave every rule at its default severity unless the user specifies one; set a specified severity per [Configuration](#configuration).
 
 ## Workflow
