@@ -4,7 +4,8 @@ Reference for creating uGUI components that match the Unity editor's **GameObjec
 
 ## Principles
 
-- For **Button** and **Text**: follow the variants the project's existing UI uses, and the legacy variants (`UnityEngine.UI.Button` / `UnityEngine.UI.Text`) when it has none yet.
+- Take each property (variant, font, color, size, etc.) from the **style**: the one the user specifies (e.g. in CLAUDE.md, another skill, a task description, or earlier in the conversation), else the one the project's existing UI shows; take it from the defaults in this file when the style specifies none.
+- For **Button** and **Text**: follow the variants the style specifies, and the legacy variants (`UnityEngine.UI.Button` / `UnityEngine.UI.Text`) when it specifies none.
   - When using TextMesh Pro (`TMPro.TextMeshProUGUI` etc.) and the project lacks TMP Essential Resources, import them with `TMPro.TMP_PackageResourceImporter.ImportResources(importEssentials: true, importExtras: false, interactive: false)`.
     Never use `EditorApplication.ExecuteMenuItem("Window/TextMeshPro/Import TMP Essential Resources")` — it opens a modal dialog that blocks the `run_method_in_unity` call until a human dismisses it.
 - `DefaultControls.Create*` methods are the public API equivalent of the context menu — use them for all standard controls.
@@ -70,14 +71,14 @@ Only the color block values are set; `transition` stays at its component default
 
 ### Font
 
-Assign to every `Text` component you create the font the user has specified (e.g. in CLAUDE.md, a task description, or earlier in the conversation), or else the font the project's existing UI uses.
-When there is neither, use the built-in font — it requires no font assets to be installed and works on Windows/macOS/Linux in Unity 2019+:
+Assign to every `Text` component you create the font the style specifies (see Principles).
+When it specifies none, use the built-in font — it requires no font assets to be installed and works on Windows/macOS/Linux in Unity 2019+:
 
 ```csharp
 // Project font (example — use the project's actual asset path):
 var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/MyGame/Fonts/MyFont.otf");
 
-// Built-in font when neither the user nor the existing UI gives one.
+// Built-in font when the style specifies none.
 // The resource was renamed in Unity 2022.2 (Arial.ttf fails there, and vice versa):
 #if UNITY_2022_2_OR_NEWER
 var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -87,7 +88,7 @@ var font = Resources.GetBuiltinResource<Font>("Arial.ttf");
 ```
 
 **TextMesh Pro** (`TMPro.TextMeshProUGUI`) does not use `Font` assets, so the names above do not apply.
-Leave `font` unassigned and it falls back to `TMP_Settings.defaultFontAsset` (LiberationSans SDF from TMP Essential Resources); assign a `TMP_FontAsset` only when the user has specified one or the project's existing UI uses one.
+Leave `font` unassigned and it falls back to `TMP_Settings.defaultFontAsset` (LiberationSans SDF from TMP Essential Resources); assign a `TMP_FontAsset` only when the style specifies one.
 
 ### FontData defaults (from `FontData.defaultFontData`)
 
@@ -106,16 +107,7 @@ Leave `font` unassigned and it falls back to `TMP_Settings.defaultFontAsset` (Li
 | `alignByGeometry` | `false` | — |
 | `color` | `s_TextColor` ≈ `#323232` | — |
 
-> **`verticalOverflow`: always use `Overflow`, not the Unity engine default `Truncate`.**
-> Legacy Text with `Truncate` + a vertically-centered alignment (`MiddleCenter`, `MiddleLeft`, `MiddleRight`) silently produces an **empty mesh** — no text rendered, no error — when `fontLineHeight > rectHeight`.
-> The mechanism: MiddleCenter shifts the text block upward so the first line starts above `y = 0`; Unity's TextGenerator then excludes that line as "out of bounds", leaving no lines at all.
-> `HorizontalOverflow: Wrap` compounds this by increasing the block height whenever text wraps.
->
-> If `Truncate` is genuinely required: switch alignment to `UpperLeft` (first line always starts at `y = 0`) and ensure `rectHeight ≥ fontSize × 1.4` to accommodate the font's actual line height.
->
-> **Don't trust a single test resolution to rule this out.**
-> The exact `rectHeight` threshold where the mesh goes empty shifts with the Canvas's `CanvasScaler.scaleFactor` — confirmed empirically to be **non-monotonic** (a `rectHeight` that renders fine at `scaleFactor` 0.5 and 2.0 produced an empty mesh at 1.0 and 0.25 for the same font/fontSize), an artifact of integer-pixel rounding inside `TextGenerator`.
-> A screenshot or manual check at one GameView size proves nothing about other sizes; `Overflow` is the only reliable fix, not a `rectHeight` bumped just enough to pass one check.
+When applying these defaults, set Legacy Text's `verticalOverflow` to `Overflow`, not the Unity engine default `Truncate`: `Truncate` can render nothing, without an error (see `${CLAUDE_SKILL_DIR}/resources/troubleshooting-ugui-layout.md`).
 
 ## `DefaultControls.Resources` setup
 
@@ -288,19 +280,11 @@ var fitter = ObjectFactory.AddComponent<ContentSizeFitter>(content);
 fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 ```
 
-Common failures:
-- Content doesn't scroll → no ContentSizeFitter on Content (height never exceeds the viewport), or Mask missing on Viewport
-- Items duplicated each time a panel reopens → runtime population code must clear Content's children before repopulating
-
 ## Layout notes
 
 - **Pivot must match the anchor.**
   When placing an element at a corner or edge ("top right", "bottom bar"), set the anchor preset first, set `pivot` to the same point (not the default `(0.5, 0.5)`), then set `anchoredPosition`.
   Otherwise offsets are measured from the element's center and it lands half-outside the intended corner.
-- **ContentSizeFitter under a size-controlling Layout Group parent conflicts.**
-  A ContentSizeFitter on a child whose parent Layout Group has Control Child Size enabled for that axis has both components driving the same RectTransform — causing jitter or a silently ignored fitter.
-  Disable Control Child Size on the parent for that axis, or remove the fitter.
-- **ContentSizeFitter + Layout Group on the same object is fine** — that is the supported auto-size pattern (see Scroll View Content above): the Layout Group computes the preferred size from the children and controls them; the fitter applies that size to the object itself.
 
 ## Canvas / EventSystem notes
 

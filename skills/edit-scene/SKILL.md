@@ -39,7 +39,7 @@ Guide for creating and editing Unity scene files in Unity projects.
   - Confirm the change landed: `git diff` for an existing scene/prefab; for a newly created one (untracked, so no diff) confirm the file exists and its saved hierarchy matches the intent.
   - If the run failed, or the change did not fully land, keep the script until a fix succeeds — don't delete a script you may still need to correct and re-run.
   - The same applies when a fallback runner (`execute_run_configuration`, etc.) was used instead of `run_method_in_unity`.
-- Apply context-menu-equivalent defaults when creating uGUI components (see Resources below).
+- Take each uGUI component property from the **style**: the one the user specifies (e.g. in CLAUDE.md, another skill, or the task), else the one the project's existing UI shows; take it from the context-menu-equivalent defaults when the style specifies none (see Resources below).
 - Give every GameObject the user operates (buttons, toggles, input fields, etc.) a name that makes its hierarchy path unique within the scene/prefab.
   Otherwise, automated tests cannot identify the GameObject.
 
@@ -76,3 +76,4 @@ Guide for creating and editing Unity scene files in Unity projects.
 ## Troubleshooting
 
 - The `run_method_in_unity` tool is not available or fails with a connection error: Read `${CLAUDE_SKILL_DIR}/resources/troubleshooting-run-method-in-unity.md`
+- Legacy Text renders nothing, a layout jitters or ignores its ContentSizeFitter, or a Scroll View doesn't scroll or duplicates items: Read `${CLAUDE_SKILL_DIR}/resources/troubleshooting-ugui-layout.md`
