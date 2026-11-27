@@ -185,7 +185,7 @@ Further notation rules:
 - When a single test asserts multiple properties (the multi-property exception in [Test Case Naming](#test-case-naming)), list each property being verified in the Verification column.
 - **Test doubles and logs** — when a test case uses one of the following, write it in parentheses after the expected result, in the project language, naming the dependency as the specification names it; separate several with `, ` in one pair of parentheses.
   These are the only details of how the test is built that the Verification column states; write no other test double or means of observation, e.g., a fake or a file the test reads.
-  - A **test stub** — a test double that replaces an indirect input with fixed values — supplies an indirect input: e.g., `(use a stub of IFoo)`, in Japanese `（IFooのスタブを使用）`
+  - A **test stub** — a test double that replaces an indirect input with fixed values the expected result depends on — supplies an indirect input: e.g., `(use a stub of IFoo)`, in Japanese `（IFooのスタブを使用）`
   - A **test spy** — a test double that records the calls and arguments it receives — verifies an interaction the specification defines: e.g., `(use a spy of IBar)`, in Japanese `（IBarのスパイを使用）`
   - A log message that no test spy can capture, i.e., one `UnityEngine` or a third-party library outputs, verifies the result: `(verified by log message)`, in Japanese `（ログメッセージで検証）`.
     A log message the test target outputs is verified by a test spy of its logger instead: e.g., `(use a spy of ILogger)`

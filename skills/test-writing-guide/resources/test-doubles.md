@@ -4,7 +4,7 @@ When the system under test (SUT) uses another class, that class is a **depended-
 A DOC the test cannot control — a pseudo-random number generator (PRNG), the current date and time, communication with a server, or a feature still in development — makes the SUT's output nondeterministic and forces vague assertions.
 
 Before reaching for a test double, try to separate the logic under test from the DOC, e.g., by splitting a method so that the logic no longer depends on it (the Humble Object pattern).
-When separation is impractical, replace the DOC with a **test double**: a controllable stand-in.
+When separation is impractical, replace the DOC with a **test double**: a test-specific stand-in.
 
 ## Dependency injection
 
@@ -52,6 +52,7 @@ Name a test double class and variable with its role as a prefix, e.g., `StubRand
 
 A return value from a DOC to the SUT is an **indirect input**.
 A test stub fixes the indirect input so that the SUT's output becomes predictable.
+Use a stub only when the test's expected result depends on the indirect input; a double that returns fixed values only to keep the SUT running is a fake object.
 
 ```csharp
 public class StubRandom : RandomWrapper
@@ -86,7 +87,7 @@ A stub-driven test like this pins the mapping from the random value to the outpu
 ### Test spy
 
 An argument the SUT passes to a DOC is an **indirect output**.
-A test spy records the calls and their arguments so that the test can assert on them.
+A test spy records the calls and their arguments so that the test can assert on them afterward.
 What a spy returns is up to the test: a fixed value like a stub, or a delegation to the real DOC.
 
 ```csharp
@@ -128,9 +129,10 @@ A mock moves the assertion out of the test method and breaks the four-phase stru
 
 ### Fake object
 
-A fake object behaves like the real DOC within the scope of the test.
-Use it when the test needs neither to control indirect inputs nor to record indirect outputs, but should not use the real DOC for stability or speed, e.g., a module that sends achievement logs to a backend.
+A fake object behaves like the real DOC within the scope of the test, with just enough behavior for the test to execute; the test neither controls nor observes it.
+Use it when the SUT calls the DOC but the test needs neither to control indirect inputs nor to record indirect outputs, and should not use the real DOC for stability or speed, e.g., a module that sends achievement logs to a backend, or a DOC that returns fixed values the expected result does not depend on.
 
 ### Dummy object
 
-A dummy object has no effect on the test; it exists only to satisfy a parameter or to compile, e.g., a delegate that must not be `null`, or a structure that defines only the properties the test needs out of complex game state.
+A dummy object is never called by the SUT; it exists only to fill a parameter, e.g., to compile or to pass a null check, such as a delegate that must not be `null`.
+When the SUT calls it, use a fake object instead.
