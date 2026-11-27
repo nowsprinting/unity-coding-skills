@@ -5,7 +5,7 @@ A [Claude Code](https://claude.ai/code) plugin for Unity development that enable
 - **Test design** — designing the tests before implementation surfaces gaps and contradictions in the specification, and lets you review the behavior it requires as test cases.
 - **Test first** — the agent writes reliable, maintainable tests before production code, then iterates until they all pass: passing tests means done.
 
-> [!NOTE]\
+> [!NOTE]
 > Some skills rely on Claude Code-specific features, such as the bundled `/simplify` skill and skill frontmatter fields.
 > If you use the skills with a different coding agent, please adapt them accordingly.
 
@@ -26,11 +26,11 @@ A [Claude Code](https://claude.ai/code) plugin for Unity development that enable
 | `test-writing-guide`           | Conventions for writing Unity Test Framework test code                                  | [Test Helper](https://github.com/nowsprinting/test-helper) and [UI Test Helper](https://github.com/nowsprinting/test-helper.ui) package                                                       |                |
 | `unity-yaml-editing-guide`     | Guidelines for directly hand-editing Unity YAML asset files                             |                                                                                                                                                                                               |                |
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > Some skills require the JetBrains Rider built-in MCP server, IDE plugins, or UPM packages listed in the "Required" column above.
 > If you don't use Rider or these packages, please adapt them accordingly.
 
-> [!TIP]\
+> [!TIP]
 > The Rider built-in MCP server also provides tools useful for coding agents, such as `list_directory_tree`, `search_file`, `search_regex`, `search_symbol`, and `search_text`.
 
 ## Usage
@@ -125,14 +125,14 @@ design-tests
 └── test-designing-guide
 ```
 
-> [!TIP]\
+> [!TIP]
 > To leave an item out of the test design, write "TBD" on it in the specification; no test case is designed for it.
 > To leave the behavior under a condition open, state it as undefined, e.g., "the result is undefined when HP is negative"; no test case is designed for the condition.
 
-> [!NOTE]\
+> [!NOTE]
 > Combinatorial testing here varies, in combination, the inputs an equivalence partitioning or decision table test case gives neutral values to, and checks that its result stays the same, e.g., the other ability scores and equipment slots when damage depends on strength and the weapon.
 
-> [!NOTE]\
+> [!NOTE]
 > Error guessing is off by default because a guessed failure pattern is worth little as test code that runs continuously.
 > Giving the agent the perspectives and having it review the code should suit it better.
 
@@ -172,11 +172,11 @@ implement
     └── run-tests
 ```
 
-> [!TIP]\
+> [!TIP]
 > To defer an item, write "TBD" on it in the specification; it is neither tested nor implemented.
 > It asks you only when the TBD item blocks the implementation.
 
-> [!NOTE]\
+> [!NOTE]
 > For traceability, it lists the test bases, the documents the tests were written from, in `// Test-basis:` comments at the top of each test code file.
 > [`/measure-spec-coverage`](#measure-specification-coverage) finds the tests by them.
 
@@ -204,7 +204,7 @@ fix-bug
     └── run-tests
 ```
 
-> [!NOTE]\
+> [!NOTE]
 > Depending on the incident, the root cause may be identified before writing a reproduction test. Under adjustment.
 
 ## Support skills
@@ -235,11 +235,11 @@ It measures how much of the specification document at the specification document
    2. Searches the test classes named after each test target, e.g., `InventoryTest`, and checks off each coverage item still unchecked that their tests cover.
       This finds the tests written without comments.
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > It models the specification on every run to count the coverage items, so the results vary between runs.
 > Compare the unchecked coverage items between runs, not the percentages.
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > Tests written with version 1 of this plugin, or without this plugin, have no `// Test-basis:` comments.
 > It still measures them, finding them by class name alone, but less accurately.
 
@@ -291,7 +291,7 @@ To run on the standalone player, say so in the prompt, e.g.,
 /run-tests on the standalone player, with IL2CPP and managed stripping level High
 ```
 
-> [!NOTE]\
+> [!NOTE]
 > On macOS, it closes the "Scene(s) Have Been Modified" dialog automatically using `osascript`.
 > To run it, you need to grant permission in **System Settings > Privacy & Security > Automation** and **Device Control and Data Access**("Accessibility" when old macOS).\
 > If the test run has not started 20 seconds after it is requested, the dialog is closed with "Don't Save"; set the `UNITY_RUN_TESTS_DISCARD_SCENE_CHANGES_DELAY_SECONDS` environment variable to change the delay.
@@ -300,7 +300,7 @@ To run on the standalone player, say so in the prompt, e.g.,
 
 ## Installation
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > On native Windows, install [Git for Windows](https://git-scm.com/install/windows).
 > The skills' scripts are Bash scripts, and Claude Code runs them with Git Bash.
 
@@ -324,7 +324,7 @@ Add the marketplace and install the plugin with `--scope project`:
 
 Commit the resulting `.claude/settings.json` to your repository.
 
-> [!NOTE]\
+> [!NOTE]
 > When team members trust the project folder, Claude Code prompts them to install the marketplace and plugin automatically.
 
 ## Recommended Rider and Unity Project Settings
@@ -339,13 +339,13 @@ Once configured in Rider, the built-in MCP Server and extension plugin work in o
 3. Click the **Auto-Configure** button for the coding agent you use (e.g., Claude Code)
 4. Install the [MCP Server Extension for Unity](https://plugins.jetbrains.com/plugin/30357-mcp-server-extension-for-unity) plugin
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > JetBrains Rider 2026.2.1 or later is recommended.
 
-> [!NOTE]\
+> [!NOTE]
 > The MCP server is registered under different names depending on your Rider version: `rider` on Rider 2026.2 or later, `jetbrains` on versions earlier than 2026.2.
 
-> [!NOTE]\
+> [!NOTE]
 > When Rider is earlier than 2026.2 and you are using other JetBrains IDEs simultaneously with Rider, port numbers are assigned in the order they are launched.
 > For example, if you launch Rider after IDEA, the port number for Rider will be `64343`.
 
@@ -362,7 +362,7 @@ Assets/UnityCodingSkills*
 [UTF Analyzers](https://github.com/nowsprinting/test-framework.analyzers) diagnose Unity Test Framework API usages that freeze the Unity Editor (e.g., `Assert.ThrowsAsync`, `async` delegates in `Throws` constraints, `DelayedConstraint`) before tests run.
 Install either the [UPM package](https://openupm.com/packages/com.nowsprinting.test-framework.analyzers/) via OpenUPM or the [NuGet package](https://www.nuget.org/packages/UTFAnalyzers) via NuGetForUnity.
 
-> [!TIP]\
+> [!TIP]
 > If you install the [UPM package](https://openupm.com/packages/com.nowsprinting.test-framework.analyzers/), you do not need to add a reference to the test assembly definition file (asmdef).
 > It also installs the following:
 > - Unity Test Framework v1.4.6 (dependency)
@@ -373,7 +373,7 @@ Install either the [UPM package](https://openupm.com/packages/com.nowsprinting.t
 Some skills resolve Roslyn analyzer and IDE inspection diagnostics at `warning` or higher severity during the refactoring phase.
 Therefore, any coding rule you want coding agents to respect must be set to `warning` or higher severity in `.editorconfig` or `.globalconfig`.
 
-> [!TIP]\
+> [!TIP]
 > To add coding rules not covered by IDE inspections, you can install open-source Roslyn analyzers.
 > Unity can load only analyzers built against the Roslyn version it supports, so check
 > [Which version of Roslyn analyzers should I use with Unity?](https://github.com/nowsprinting/which-version-of-roslyn-analyzers-should-i-use-with-unity)
@@ -400,7 +400,7 @@ To keep method complexity under control, install one of the following Rider plug
 - [CognitiveComplexity](https://plugins.jetbrains.com/plugin/12024-cognitivecomplexity) plugin
 - [CyclomaticComplexity](https://plugins.jetbrains.com/plugin/10395-cyclomaticcomplexity) plugin
 
-> [!WARNING]\
+> [!WARNING]
 > In Rider 2026.2.1, there is an issue where the `get_file_problems` and `lint_files` tools fail to correctly return diagnostic messages from plugins.
 > see: [RIDER-142275](https://youtrack.jetbrains.com/issue/RIDER-142275)
 

@@ -101,7 +101,7 @@ await Task.Delay(TimeSpan.FromSeconds(button.colors.fadeDuration)); // real time
 await ScreenshotHelper.TakeScreenshotAsync();
 ```
 
-> [!WARNING]\
+> [!WARNING]
 > When combining `[TakeScreenshot]` with `[CreateScene]`:
 >
 > - Declare `[TakeScreenshot]` **above** `[CreateScene]`.
@@ -117,11 +117,11 @@ await ScreenshotHelper.TakeScreenshotAsync();
 public async Task MyScene_SomeState_Screenshot() { ... }
 ```
 
-> [!WARNING]\
+> [!WARNING]
 > `[TakeScreenshot]` captures **after `TearDown` has run**, not at the end of the test method body.
 > If `TearDown` destroys GameObjects or unloads the scene, the screenshot will be empty — call `await ScreenshotHelper.TakeScreenshotAsync()` inside the test method instead.
 
-> [!IMPORTANT]\
+> [!IMPORTANT]
 > **Exception**: when the resolution itself is part of the test condition (e.g., verifying element positions at a specific viewport size), apply `[GameViewResolution]` on the test method.
 > CI runs at a constrained screen resolution and a standalone Player cannot change its resolution at run time, so a resolution-pinned test should also carry `[Category("IgnoreCI")]` and `[UnityPlatform]` restricted to the desktop editors (see `unity-test-framework.md`):
 
