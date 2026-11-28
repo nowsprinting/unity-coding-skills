@@ -5,9 +5,7 @@ description: >-
   from the parts with no dependencies up: each phase designs its missing test
   cases, then writes failing tests and the production code that passes them.
   Use this skill whenever the user asks to implement or add a feature, or to
-  change an existing specification, whether the input is a requirements
-  document, an external specification, design docs, a test design document, a
-  URL, or the current conversation.
+  change an existing specification.
 argument-hint: "[specification and/or test design, file paths, or URLs]"
 license: Unlicense
 metadata:

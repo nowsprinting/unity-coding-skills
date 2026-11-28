@@ -7,8 +7,7 @@ description: >-
   test level of its subject — e.g., integration tests for a scene or prefab,
   unit tests for a class's API.
   Use this skill whenever the specification is settled and the next step is to
-  design the tests, whether the input is written directly in the argument,
-  given as file paths or URLs, or taken from the current conversation.
+  design the tests.
 argument-hint: "[specification, file paths, or URLs]"
 license: Unlicense
 metadata:
