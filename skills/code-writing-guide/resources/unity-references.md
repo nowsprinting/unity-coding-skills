@@ -22,8 +22,13 @@ Check documentation in this order:
     - macOS: `/Applications/Unity/Hub/Editor/<FULL_VERSION>/Documentation/`
     - Windows: `C:\Program Files\Unity\Hub\Editor\<FULL_VERSION>\Documentation\`
 2. **Web**
-    - `https://docs.unity3d.com/<SHORT_VERSION>/Documentation/Manual/UnityManual.html`
-    - `https://docs.unity3d.com/<SHORT_VERSION>/Documentation/ScriptReference/index.html`
+    - Unity 6 or later (replace `<SHORT_VERSION>` `6000.1` and `6000.2` with `6000.3`, and `6000.4` and `6000.5` with `6000.6`):
+        - Index: `https://docs.unity.com/en-us/engine/<SHORT_VERSION>/manual/llms.txt` and `https://docs.unity.com/en-us/engine/<SHORT_VERSION>/script-reference/llms.txt`
+        - Append `.md` to a topic page URL to get it as Markdown, e.g., `https://docs.unity.com/en-us/engine/6000.3/manual/unity-editor.md`
+        - `https://docs.unity.com/en-us/engine/llms.txt` lists the versions the site hosts
+    - Unity 2022.3 and earlier:
+        - `https://docs.unity3d.com/<SHORT_VERSION>/Documentation/Manual/UnityManual.html`
+        - `https://docs.unity3d.com/<SHORT_VERSION>/Documentation/ScriptReference/index.html`
 
 ### Unity C# Reference
 
