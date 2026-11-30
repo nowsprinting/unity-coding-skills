@@ -134,6 +134,17 @@ Note that tests gated to the Editor (e.g., `[UnityPlatform(RuntimePlatform.OSXEd
 
 Afterward, delete the temporary file `Assets/UnityCodingSkills/Editor/PlayerTestRunner.cs` with its `.meta`.
 If `Assets/link.xml` was created or modified for this run (per the "Reflection-based assertion fails only on Player" troubleshooting entry), restore it to its pre-run state: delete it with its `.meta` when the project did not have one before, or revert the added entries (e.g. `git restore Assets/link.xml`) when it did.
+Unity Test Framework turns the splash screen off for the test player build and restores it only in memory, so `ProjectSettings/ProjectSettings.asset` is left saved with these lines changed from `1` to `0`:
+
+```yaml
+  m_ShowUnitySplashScreen: 0
+  m_ShowUnitySplashLogo: 0
+```
+
+Check with `git diff ProjectSettings/ProjectSettings.asset`, and for each of these two lines the diff shows changed from `1` to `0`, edit it back to `1`.
+Leave a line the diff does not show as is: the project had it at `0` before the run.
+Edit only these lines rather than `git restore` the file, which would also discard the user's uncommitted changes to it.
+
 The result file `Temp/PlayerTestResult.txt` and the built player under `Temp/PlayerWithTests/` can be left in place — Unity clears `Temp/` when the Editor quits.
 
 ## Player command-line arguments
