@@ -1,13 +1,29 @@
 # UI Test Helper — Quick Reference
 
-Package: `com.nowsprinting.test-helper.ui`  
+Covers the APIs of the `com.nowsprinting.test-helper.ui` package for finding and operating GameObjects, monkey testing, and their customization.
+
+Out of scope:
+
+- Attributes, constraints, and comparers — see `test-helper.md`
+
+Package: `com.nowsprinting.test-helper.ui` (<https://github.com/nowsprinting/test-helper.ui>)
+Assumes **v1.5.2** or later.
+If the package is not in `Packages/packages-lock.json`, ask the user to install it instead of writing the test without it.
+If an API described here fails to compile, check the resolved version of the package in `Packages/packages-lock.json`; if it is older, ask the user to upgrade it.
+
 Add `TestHelper.UI` to Assembly Definition References.
 
 ---
 
 ## Find a GameObject
 
-Use `GameObjectFinder` instead of `UnityEngine.GameObject.Find`. `GameObjectFinder` polls until the object appears (no timing issues), verifies user reachability and interactability, and fails with `TimeoutException` when the object is not found — making test failures actionable. `GameObject.Find` returns `null` silently and cannot check reachability.
+When finding a GameObject that the user interacts with, always use `GameObjectFinder` instead of `UnityEngine.GameObject.Find`, `Object.FindFirstObjectByType`, `Object.FindAnyObjectByType`, and `Object.FindObjectOfType`.
+Reasons:
+
+- **Timing safety**: polls until the object appears, so tests pass even when GameObjects are instantiated asynchronously or on the next frame
+- **Reachability and interactability**: verifies the object is actually reachable by the user and (optionally) interactable — matching real user experience
+- **Blocking check**: `reachable: true` (default) naturally catches elements hidden behind a modal or overlay — which is often the bug being caught
+- **Actionable failures**: throws `TimeoutException` with a clear message; `GameObject.Find` silently returns `null` and causes a confusing `NullReferenceException` later
 
 ```csharp
 var finder = new GameObjectFinder();                    // 1 second timeout (default)
@@ -21,14 +37,13 @@ var finder = new GameObjectFinder(timeoutSeconds: 5d);  // custom timeout
 | Find by component type, text, or texture       | `await finder.FindByMatcherAsync(matcher)`                                        |
 | Find inside a scrollable or pageable component | `await finder.FindByMatcherAsync(matcher, paginator: paginator)`                  |
 
-Common options: `reachable: true` (default), `interactable: false` (default).  
+Common options: `reachable: true` (default), `interactable: false` (default).
 Result: use `.GameObject` on the returned value.
-
-**UI blocking**: `reachable: true` is also useful for verifying that elements behind a modal dialog or overlay are blocked from interaction — or conversely, that they become reachable once the overlay is dismissed.
 
 ### Matchers
 
-Matcher is an implementation class of `TestHelper.UI.GameObjectMatchers.IGameObjectMatcher`. Use to determine whether a `GameObject` matches a specific condition.
+Matcher is an implementation class of `TestHelper.UI.GameObjectMatchers.IGameObjectMatcher`.
+Use to determine whether a `GameObject` matches a specific condition.
 
 **Built-in matchers**: `ComponentMatcher`, `ButtonMatcher` (by name/path/text/texture), `ToggleMatcher` (by name/path/text)
 
@@ -58,7 +73,8 @@ var btn = await finder.FindByMatcherAsync(new ButtonMatcher(texture: "icon_close
 
 ### Paginators
 
-Paginator is an implementation class of `TestHelper.UI.Paginators.IPaginator`. Use to find `GameObject` on pageable or scrollable UI components (e.g., `ScrollRect`, Carousel, Paged dialog).
+Paginator is an implementation class of `TestHelper.UI.Paginators.IPaginator`.
+Use to find `GameObject` on pageable or scrollable UI components (e.g., `ScrollRect`, Carousel, Paged dialog).
 
 **Built-in paginators**: `UguiScrollbarPaginator(scrollbar)`, `UguiScrollRectPaginator(scrollRect)`
 
@@ -73,15 +89,34 @@ await new UguiClickOperator().OperateAsync(item.GameObject);
 
 `UguiScrollRectPaginator.ResetAsync` resets the scroll position to the top-left before searching so the scan always starts from the beginning.
 
+### Verify modal/overlay blocking
+
+A modal or overlay must block interaction with elements behind it.
+Attempt to reach a background element via `GameObjectFinder` with `reachable: true` (default) while the overlay is open — the finder throws `TimeoutException`, confirming blockage.
+Repeat with the overlay dismissed to confirm reachability restores.
+
+When a decorative full-screen element should not block (e.g., a background image), annotate it with `NonBlockingAnnotation` so `GameObjectFinder` skips it (see [Annotation Components](#annotation-components)).
+
 ---
 
 ## Operate a GameObject
 
-Use an implementation class of `TestHelper.UI.Operators.IOperator` instead of directly calling button events or setting field values.
+When reproducing user actions, always use an implementation class of `TestHelper.UI.Operators.IOperator` (e.g., `UguiClickOperator`, `UguiTextInputOperator`) instead of directly calling button events or setting field values.
+Reasons:
+
+- **Correct event simulation**: operators go through Unity's `EventSystem` and input pipeline, exercising the same code path as a real user interaction
+- **Reachability-gated**: test fails if a UI element is disabled or hidden
+- **Simpler test code**: no need to look up components or call internal methods; just find the GameObject and operate it
 
 ```csharp
-var result = await finder.FindByNameAsync("SubmitButton", interactable: true);
-await new UguiClickOperator().OperateAsync(result.GameObject);
+// NG — bypasses Unity's event pipeline
+button.GetComponent<Button>().onClick.Invoke();
+inputField.GetComponent<InputField>().text = "12345";
+scene.OnConfirmClicked();
+
+// OK — goes through the proper UI event path
+await new UguiClickOperator().OperateAsync(button);
+await new UguiTextInputOperator().OperateAsync(inputField, "12345");
 ```
 
 | Goal                      | Operator                                                                                       |
@@ -138,7 +173,7 @@ await new UguiToggleOperator().OperateAsync(toggle.GameObject);
 When operating a `GameObject` (clicking, typing, etc.), write a private helper method that combines the `GameObjectFinder` lookup and the operator call:
 
 ```csharp
-private async UniTask Click(string name)
+private async Awaitable Click(string name)
 {
     var finder = new GameObjectFinder();
     var result = await finder.FindByNameAsync(name, interactable: true);
@@ -148,11 +183,21 @@ private async UniTask Click(string name)
 
 Grouping the search and operation together keeps test methods concise and avoids repeating the finder/operator pair across every test in the class.
 
+**Tip**: Shorten operators that span multiple frames
+
+Operators such as `UguiDragAndDropOperator`, `UguiSwipeOperator`, and `UguiClickAndHoldOperator` take multiple frames to finish.
+When the test does not verify the speed or duration itself, shorten the test run time in either of these ways:
+
+- **Constructor arguments**: raise the speed or shorten the wait, e.g., `new UguiDragAndDropOperator(dragSpeed: 5000)`, `new UguiClickAndHoldOperator(holdMillis: 100)`
+- **`[TimeScale]` attribute** of the test-helper package (see [Timing](test-helper.md#timing)): `[TimeScale(4.0f)]` on the test method speeds up the pointer movement of drag, swipe, and scroll wheel, because it advances by `Time.deltaTime`.
+  Waits by time (`holdMillis`, `delayBeforeDrop`, the double-click interval) ignore `Time.timeScale`, so shorten them with constructor arguments instead.
+
 ---
 
 ## Monkey Testing
 
-Randomly operates all interactable GameObjects for a duration. Throws `TimeoutException` if no interactable objects appear, or `InfiniteLoopException` if a repeating operation pattern is detected.
+Randomly operates all interactable GameObjects for a duration.
+Throws `TimeoutException` if no interactable objects appear, or `InfiniteLoopException` if a repeating operation pattern is detected.
 
 ```csharp
 var config = new MonkeyConfig
@@ -164,26 +209,26 @@ var config = new MonkeyConfig
 await Monkey.Run(config);
 ```
 
-Register additional operators via `config.OperatorPool.Register<T>()`.  
+Register additional operators via `config.OperatorPool.Register<T>()`.
 Enable verbose logging with `config.Verbose = true`.
 
 ---
 
 ## Annotation Components
 
-Attach to GameObjects in scenes to control test behavior without code changes.  
+Attach to GameObjects in scenes to control test behavior without code changes.
 Assembly reference: `TestHelper.UI.Annotations`
 
-| Goal | Component |
-|------|-----------|
-| Exclude from monkey testing | `IgnoreAnnotation` — children are also excluded |
-| Mark as preferred drag-drop target | `DropAnnotation` |
-| Configure character kind/length for text input | `InputFieldAnnotation` |
-| Exclude from blocking reachability raycasts | `NonBlockingAnnotation` |
-| Offset the raycast point from pivot (screen space) | `ScreenOffsetAnnotation` |
-| Offset the raycast point from pivot (world space) | `WorldOffsetAnnotation` |
-| Override the raycast point (screen space) | `ScreenPositionAnnotation` |
-| Override the raycast point (world space) | `WorldPositionAnnotation` |
+| Goal                                               | Component                                       |
+|----------------------------------------------------|-------------------------------------------------|
+| Exclude from monkey testing                        | `IgnoreAnnotation` — children are also excluded |
+| Mark as preferred drag-drop target                 | `DropAnnotation`                                |
+| Configure character kind/length for text input     | `InputFieldAnnotation`                          |
+| Exclude from blocking reachability raycasts        | `NonBlockingAnnotation`                         |
+| Offset the raycast point from pivot (screen space) | `ScreenOffsetAnnotation`                        |
+| Offset the raycast point from pivot (world space)  | `WorldOffsetAnnotation`                         |
+| Override the raycast point (screen space)          | `ScreenPositionAnnotation`                      |
+| Override the raycast point (world space)           | `WorldPositionAnnotation`                       |
 
 ---
 
@@ -193,11 +238,11 @@ Use these extension points when the game uses a custom UI framework or requires 
 
 ### Strategy functions / interfaces
 
-| Extension point | Purpose | When to replace |
-|-----------------|---------|-----------------|
-| `IsInteractable` function | Returns whether a `Component` is interactable. Default: true for uGUI components whose `interactable` property is true. | When you have non-uGUI components that need interactability checks |
-| `IIgnoreStrategy` | `IsIgnored` returns whether a `GameObject` should be skipped by Monkey. Default: true if `IgnoreAnnotation` is attached. | When you need name/path-based exclusion rules |
-| `IReachableStrategy` | `IsReachable` returns whether a `GameObject` is reachable from the user. Default: raycast from `Camera.main` to pivot; if a uGUI target is partially hidden by uGUI objects, retries at unblocked points inside its visible rect. | When you need a different camera or randomized raycast point |
+| Extension point           | Purpose                                                                                                                                                                                                                                               | When to replace                                                    |
+|---------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| `IsInteractable` function | Returns whether a `Component` is interactable. Default: true for uGUI components whose `interactable` property is true.                                                                                                                               | When you have non-uGUI components that need interactability checks |
+| `IIgnoreStrategy`         | `IsIgnored` returns whether a `GameObject` should be skipped by Monkey. Default: true if `IgnoreAnnotation` is attached.                                                                                                                              | When you need name/path-based exclusion rules                      |
+| `IReachableStrategy`      | `IsReachable` returns whether a `GameObject` is reachable from the user. Default: `EventSystem.RaycastAll` at the pivot's screen position; if a uGUI target is partially hidden by uGUI objects, retries at unblocked points inside its visible rect. | When you need a different camera or randomized raycast point       |
 
 Pass custom strategies to the `GameObjectFinder` or `MonkeyConfig` constructors:
 
@@ -208,31 +253,36 @@ var finder = new GameObjectFinder(reachableStrategy: reachableStrategy);
 
 ### IGameObjectMatcher interface
 
-Implement `IGameObjectMatcher` to match GameObjects by custom conditions. Pass the instance to `FindByMatcherAsync`.
+Implement `IGameObjectMatcher` to match GameObjects by custom conditions.
+Pass the instance to `FindByMatcherAsync`.
 
 ### IPaginator interface
 
-Implement `IPaginator` to support custom scrollable or pageable components. Required methods:
-- `ResetAsync` — navigate to the first page
-- `NextPageAsync` — navigate to the next page
-- `HasNextPage` — returns whether a next page exists
+Implement `IPaginator<TComponent>` to support custom scrollable or pageable components.
+Required members:
 
-Constructor requirements: first parameter must be a `MonoBehaviour` subclass (the pageable component to control).
+- `ResetAsync` — navigate to the first page
+- `NextPageAsync` — navigate to the next page; must return `false` when the page position cannot advance, or `GameObjectFinder` loops forever
+- `HasNextPage` — returns whether a next page exists
+- `TargetComponent` setter — accepts the pageable component, including `null`; resets state tied to the previous target, since `PaginatorPool` reassigns pooled instances; throws `ArgumentException` for an unsupported component type
+
+`ResetAsync`, `NextPageAsync`, and `HasNextPage` throw `InvalidOperationException` when no target component is set.
 
 ### IOperator interface
 
-Implement `IOperator` (or a sub-interface like `IClickOperator`) to support non-uGUI interactions. Implement:
+Implement `IOperator` (or a sub-interface like `IClickOperator`) to support non-uGUI interactions.
+Implement:
 - `CanOperate(GameObject)` — whether the operation applies to this object
 - `OperateAsync(GameObject, RaycastResult, CancellationToken)` — execute the operation
 
-Register custom operators via `MonkeyConfig.Operators` or `OperatorPool.Register<T>()`.
+Register custom operators via `OperatorPool.Register<T>()`.
 
 ---
 
 ## Debugging
 
-| Goal | Solution |
-|------|----------|
-| Visualize "not reachable" / "not interactable" on screen | Pass `new DefaultDebugVisualizer()` to `GameObjectFinder` constructor |
-| Visualize operator tap/swipe points | Pass `new DefaultDebugVisualizer()` to operator constructor or `OperatorPool` constructor |
-| Visualize during monkey testing | Set both `MonkeyConfig.Visualizer` and `MonkeyConfig.OperatorPool` with the same `DefaultDebugVisualizer` instance |
+| Goal                                                     | Solution                                                                                                           |
+|----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| Visualize "not reachable" / "not interactable" on screen | Pass `new DefaultDebugVisualizer()` to `GameObjectFinder` constructor                                              |
+| Visualize operator tap/swipe points                      | Pass `new DefaultDebugVisualizer()` to operator constructor or `OperatorPool` constructor                          |
+| Visualize during monkey testing                          | Set both `MonkeyConfig.Visualizer` and `MonkeyConfig.OperatorPool` with the same `DefaultDebugVisualizer` instance |

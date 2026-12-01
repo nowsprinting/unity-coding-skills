@@ -1,26 +1,16 @@
 # Unity Modern Guidelines
 
+Covers the Unity and C# features available in each Unity version.
+
 ## How to Use This Guidelines
 
-Based on the detected Unity version, apply all features up to that version when writing Unity C# code.
-
-**When writing Unity code**, use ALL features from this document up to the target version:
-- Prefer modern Unity APIs over deprecated or legacy alternatives
-- Never use features from newer Unity versions than the target
-- Never use outdated patterns when a modern alternative is available
+When writing Unity C# code, use the features below, up to the project's Unity version, in place of the older patterns they replace.
+Use none from a newer version: they do not compile on the target.
 
 ## Detected Unity Version
 
-Project Unity version:
-!`grep "m_EditorVersion:" ProjectSettings/ProjectVersion.txt 2>/dev/null | sed 's/m_EditorVersion: //' | grep . || echo unknown`
-
-**If version detected (not "unknown"):**
-- Say: "This project is using Unity X.Y, so I'll use modern Unity APIs and C# features up to this version."
-- Do NOT list features, do NOT ask for confirmation
-
-**If version is "unknown":**
-- Say: "Could not detect Unity version in this repository"
-- Use AskUserQuestion: "Which Unity version should I target?" with common version options
+Read the Unity version from the `m_EditorVersion:` line of `ProjectSettings/ProjectVersion.txt`.
+If the file or the line is missing, use `AskUserQuestion` to ask the user which Unity version to target.
 
 ## Features by Unity Version
 
@@ -92,8 +82,7 @@ Project Unity version:
     // Use:
     var slice = items[1..4];
     ```
-- Use `System.MathF` for `float` math instead of double-cast `System.Math` (keep `System.Math` for
-  `double` math)
+- Use `System.MathF` for `float` math instead of double-cast `System.Math` (keep `System.Math` for `double` math)
     ```csharp
     // Instead of:
     var root = (float)Math.Sqrt(value);
@@ -166,7 +155,7 @@ _ = SpawnAsync(destroyCancellationToken);
 ### Unity 2023.2+
 
 **TextMesh Pro:**
-- TMP is merged into uGUI (`com.unity.ugui` **v2.0**); do NOT add the separate `com.unity.textmeshpro` package
+- TMP is merged into uGUI (`com.unity.ugui` **v2.0**); do not add the separate `com.unity.textmeshpro` package
 - Import and usage are unchanged: use `TMPro.TextMeshProUGUI`, `TMPro.TMP_Text`, etc.
 
 **Mobile Screen Reader (Accessibility):**
@@ -176,7 +165,7 @@ _ = SpawnAsync(destroyCancellationToken);
 
 ### Unity 6000.0+
 
-**Unity Test Framework:**                                                                                                                                                                                        
+**Unity Test Framework:**
 - `com.unity.test-framework` is bundled as a **core package** from 6000.0.44f1; no separate package installation required
 
 ### Unity 6000.3+
@@ -191,8 +180,8 @@ _ = SpawnAsync(destroyCancellationToken);
 
 **InstanceID → EntityId migration:**
 - `InstanceID` (int) is deprecated in favour of the new `EntityId` type
-- Do NOT cast `EntityId` to/from `int`
-- Do NOT rely on hash codes, string serialisation, or creation-order sorting of `EntityId`
+- Do not cast `EntityId` to/from `int`
+- Do not rely on hash codes, string serialisation, or creation-order sorting of `EntityId`
 - `GetInstanceID()` and related methods are deprecated; prefer `EntityId`-based APIs
 - `InstanceID` will be removed in a future release
 - For code under `Packages/` whose minimum supported version is below 6000.4, guard with `UNITY_6000_4_OR_NEWER`
